@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Угадай мышцу - SPORT_LIFE</title>
+    
+    <style>
+        /* СБРОС СТИЛЕЙ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* ОСНОВНЫЕ СТИЛИ */
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1a2980, #26d0ce);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .game-wrapper {
+            max-width: 1000px;
+            margin: 30px auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        /* ШАПКА */
+        .game-header {
+            background: linear-gradient(135deg, #FF6B35, #FFA726);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        .game-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .game-header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        /* СТАТИСТИКА */
+        .game-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .stat-label {
+            display: block;
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #FF6B35;
+        }
+
+        #score-value { color: #27ae60; }
+        #level-value { color: #3498db; }
+        #questions-value { color: #e74c3c; }
+
+        /* ПРОГРЕСС БАР */
+        .progress-container {
+            padding: 0 20px 20px;
+            background: #f8f9fa;
+        }
+
+        .progress-bar {
+            height: 20px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+            width: 0%;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .progress-text {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        /* ИЗОБРАЖЕНИЕ МЫШЦЫ */
+        .image-section {
+            padding: 30px 20px;
+            text-align: center;
+            background: white;
+        }
+
+        .muscle-image {
+            width: 100%;
+            max-width: 600px;
+            height: 300px;
+            margin: 0 auto 20px;
+            background: #f5f5f5;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px dashed #ddd;
+            overflow: hidden;
+        }
+
+        .muscle-image img {
+            max-width: 100%;
+            max-height: 280px;
+            border-radius: 10px;
+        }
+
+        /* ВАРИАНТЫ ОТВЕТОВ */
+        .answers-section {
+            padding: 20px;
+            background: white;
+        }
+
+        .answers-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .answer-btn {
+            padding: 20px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .answer-btn:hover {
+            background: #f8f9fa;
+            border-color: #3498db;
+            transform: translateY(-3px);
+        }
+
+        .answer-btn.correct {
+            background: #d4edda;
+            border-color: #4CAF50;
+            color: #155724;
+        }
+
+        .answer-btn.wrong {
+            background: #f8d7da;
+            border-color: #f44336;
+            color: #721c24;
+        }
+
+        /* КНОПКИ УПРАВЛЕНИЯ */
+        .controls-section {
+            padding: 20px;
+            background: #f8f9fa;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .control-btn {
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 200px;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #4CAF50, #8BC34A);
+            color: white;
+        }
+
+        .next-btn {
+            background: linear-gradient(135deg, #2196F3, #03A9F4);
+            color: white;
+        }
+
+        .reset-btn {
+            background: white;
+            color: #666;
+            border: 2px solid #ddd;
+        }
+
+        .hint-btn {
+            background: linear-gradient(135deg, #FF9800, #FFB74D);
+            color: white;
+        }
+
+        .control-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* РЕЗУЛЬТАТ */
+        .result-section {
+            padding: 20px;
+            min-height: 80px;
+            background: white;
+        }
+
+        .result-message {
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .correct-message {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+
+        .wrong-message {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+
+        /* ПОДСКАЗКА */
+        .hint-section {
+            padding: 20px;
+            background: white;
+        }
+
+        .hint-box {
+            padding: 15px;
+            background: #FFF3E0;
+            border-left: 4px solid #FF9800;
+            border-radius: 5px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        /* ИНСТРУКЦИИ */
+        .instructions-section {
+            padding: 30px;
+            background: #f8f9fa;
+            margin-top: 20px;
+            border-top: 3px solid #FF6B35;
+        }
+
+        .instructions-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .instructions-section ol {
+            margin-left: 20px;
+            margin-bottom: 25px;
+        }
+
+        .instructions-section li {
+            margin-bottom: 10px;
+            padding-left: 5px;
+        }
+
+        /* КНОПКА ВОЗВРАТА */
+        .back-btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: #FF6B35;
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            background: #e55a28;
+            transform: translateY(-2px);
+        }
+
+        /* АДАПТИВНОСТЬ */
+        @media (max-width: 768px) {
+            .answers-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .control-btn {
+                min-width: 100%;
+            }
+            
+            .game-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .game-header h1 {
+                font-size: 2rem;
+            }
+            
+            .muscle-image {
+                height: 250px;
+            }
+        }
+
+        /* АНИМАЦИИ */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .pulse {
+            animation: pulse 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-wrapper">
+        <!-- ШАПКА -->
+        <div class="game-header">
+            <h1>🎮 Угадай мышцу</h1>
+            <p>Проверь свои знания анатомии человека</p>
+        </div>
+
+        <!-- СТАТИСТИКА -->
+        <div class="game-stats">
+            <div class="stat-item">
+                <span class="stat-label">Счёт</span>
+                <span id="score-value" class="stat-value">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Уровень</span>
+                <span id="level-value" class="stat-value">1</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Осталось</span>
+                <span id="questions-value" class="stat-value">10</span>
+            </div>
+        </div>
+
+        <!-- ПРОГРЕСС БАР -->
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div id="progress-fill" class="progress-fill"></div>
+            </div>
+            <div class="progress-text">Прогресс: <span id="progress-text">0%</span></div>
+        </div>
+
+        <!-- ИЗОБРАЖЕНИЕ МЫШЦЫ -->
+        <div class="image-section">
+            <div id="muscle-image" class="muscle-image">
+                <p style="color: #999; font-size: 1.2rem;">
+                    Нажми "Начать игру", чтобы увидеть первую мышцу
+                </p>
+            </div>
+        </div>
+
+        <!-- ВАРИАНТЫ ОТВЕТОВ -->
+        <div class="answers-section">
+            <div id="answers-container" class="answers-grid">
+                <!-- Варианты ответов появятся здесь -->
+            </div>
+        </div>
+
+        <!-- РЕЗУЛЬТАТ -->
+        <div class="result-section">
+            <div id="result-message" class="result-message"></div>
+        </div>
+
+        <!-- ПОДСКАЗКА -->
+        <div class="hint-section">
+            <button id="hint-btn" class="control-btn hint-btn">
+                💡 Показать подсказку
+            </button>
+            <div id="hint-box" class="hint-box">
+                <!-- Текст подсказки появится здесь -->
+            </div>
+        </div>
+
+        <!-- КНОПКИ УПРАВЛЕНИЯ -->
+        <div class="controls-section">
+            <button id="start-btn" class="control-btn start-btn">
+                ▶️ Начать игру
+            </button>
+            <button id="next-btn" class="control-btn next-btn" disabled>
+                ⏭️ Следующая мышца
+            </button>
+            <button id="reset-btn" class="control-btn reset-btn">
+                🔄 Начать заново
+            </button>
+        </div>
+
+        <!-- ИНСТРУКЦИИ -->
+        <div class="instructions-section">
+            <h3>📋 Как играть:</h3>
+            <ol>
+                <li>Нажмите кнопку <strong>"Начать игру"</strong></li>
+                <li>Посмотрите на изображение мышцы</li>
+                <li>Выберите правильное название из 4 вариантов</li>
+                <li>Используйте подсказку, если не уверены (минус 5 очков)</li>
+                <li>Наберите как можно больше очков!</li>
+            </ol>
+            
+            <a href="index.html" class="back-btn">
+                ← Вернуться на главную
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // РАБОЧАЯ ВЕРСИЯ ИГРЫ "УГАДАЙ МЫШЦУ"
+        // ============================================
+
+        console.log('🎮 Игра загружается...');
+
+        // ДАННЫЕ О МЫШЦАХ
+        const musclesData = [
+            {
+                name: "Бицепс",
+                hint: "Двуглавая мышца плеча, сгибает руку в локте",
+                image: "https://i.pinimg.com/originals/3d/90/b9/3d90b9e32b033c337dd48969cd277e54.jpg"
+            },
+            {
+                name: "Трицепс",
+                hint: "Трехглавая мышца плеча, разгибает руку в локте",
+                image: "https://pic.rutubelist.ru/video/fe/e5/fee549c3f8bbb0df31906b3c51a1b393.jpg"
+            },
+            {
+                name: "Большая грудная",
+                hint: "Основная мышца груди, приводит руку к туловищу",
+                image: "https://i.pinimg.com/736x/29/69/7f/29697fbe419d2cf6216431397f7c507a.jpg"
+            },
+            {
+                name: "Широчайшая мышца спины",
+                hint: "Самая крупная мышца спины, придает V-образную форму",
+                image: "https://i.pinimg.com/736x/82/78/32/8278325cb068a4e3aeec875f03364522.jpg"
+            },
+            {
+                name: "Квадрицепс",
+                hint: "Четырехглавая мышца бедра, разгибает ногу в колене",
+                image: "https://gymgeek.com/wp-content/uploads/2023/12/quadriceps-3.png"
+            },
+            {
+                name: "Икроножная",
+                hint: "Основная мышца голени, поднимает пятку",
+                image: "https://avatars.mds.yandex.net/i?id=4cd2607b41a3a10caf4778ce1dd3d434_l-5231332-images-thumbs&n=13"
+            },
+            {
+                name: "Прямая мышца живота",
+                hint: "Формирует пресс, сгибает туловище вперед",
+                image: "https://bodybuilding-and-fitness.ru/wp-content/webp-express/webp-images/doc-root/wp-content/uploads/2019/09/pryamaya-myshca-zhivota-foto.jpg.webp"
+            },
+            {
+                name: "Дельтовидная",
+                hint: "Мышца плеча, поднимает руку в сторону",
+                image: "https://ru-static.z-dn.net/files/d71/e1c78e6c4d9fe1cbd859acebefbd8206.jpg"
+            }
+        ];
+
+        // ПЕРЕМЕННЫЕ ИГРЫ
+        let gameState = {
+            score: 0,
+            level: 1,
+            questionsLeft: 10,
+            currentMuscleIndex: 0,
+            isGameActive: false,
+            correctAnswer: "",
+            usedHints: []
+        };
+
+        // DOM ЭЛЕМЕНТЫ
+        const elements = {
+            score: document.getElementById('score-value'),
+            level: document.getElementById('level-value'),
+            questionsLeft: document.getElementById('questions-value'),
+            progressFill: document.getElementById('progress-fill'),
+            progressText: document.getElementById('progress-text'),
+            muscleImage: document.getElementById('muscle-image'),
+            answersContainer: document.getElementById('answers-container'),
+            resultMessage: document.getElementById('result-message'),
+            hintBox: document.getElementById('hint-box'),
+            startBtn: document.getElementById('start-btn'),
+            nextBtn: document.getElementById('next-btn'),
+            resetBtn: document.getElementById('reset-btn'),
+            hintBtn: document.getElementById('hint-btn')
+        };
+
+        // ИНИЦИАЛИЗАЦИЯ ИГРЫ
+        function initGame() {
+            console.log('🔄 Инициализация игры...');
+            
+            // Сброс состояния
+            gameState = {
+                score: 0,
+                level: 1,
+                questionsLeft: 10,
+                currentMuscleIndex: 0,
+                isGameActive: false,
+                correctAnswer: "",
+                usedHints: []
+            };
+            
+            // Обновление интерфейса
+            updateUI();
+            
+            // Показать стартовый экран
+            showStartScreen();
+            
+            // Назначить обработчики
+            setupEventListeners();
+            
+            console.log('✅ Игра инициализирована!');
+        }
+
+        // ПОКАЗАТЬ СТАРТОВЫЙ ЭКРАН
+        function showStartScreen() {
+            elements.muscleImage.innerHTML = `
+                <div style="text-align: center; padding: 40px;">
+                    <div style="font-size: 3rem; margin-bottom: 20px;">💪</div>
+                    <h2 style="color: #333; margin-bottom: 10px;">Готовы проверить знания?</h2>
+                    <p style="color: #666;">Нажмите "Начать игру", чтобы начать!</p>
+                </div>
+            `;
+            
+            elements.answersContainer.innerHTML = '';
+            elements.resultMessage.textContent = '';
+            elements.resultMessage.className = 'result-message';
+            elements.hintBox.style.display = 'none';
+            elements.hintBox.textContent = '';
+            
+            // Включить кнопку старта
+            elements.startBtn.disabled = false;
+            elements.startBtn.textContent = '▶️ Начать игру';
+            elements.nextBtn.disabled = true;
+        }
+
+        // НАЧАТЬ ИГРУ
+        function startGame() {
+            console.log('🚀 Игра начинается!');
+            
+            gameState.isGameActive = true;
+            elements.startBtn.disabled = true;
+            elements.nextBtn.disabled = false;
+            
+            // Загрузить первую мышцу
+            loadMuscle();
+        }
+
+        // ЗАГРУЗИТЬ МЫШЦУ
+        function loadMuscle() {
+            if (!gameState.isGameActive) return;
+            
+            // Проверить, не закончилась ли игра
+            if (gameState.questionsLeft <= 0) {
+                endGame();
+                return;
+            }
+            
+            // Получить текущую мышцу
+            const muscle = musclesData[gameState.currentMuscleIndex];
+            gameState.correctAnswer = muscle.name;
+            
+            // Очистить предыдущее состояние
+            clearPreviousState();
+            
+            // Показать изображение мышцы
+            showMuscleImage(muscle);
+            
+            // Создать варианты ответов
+            createAnswerOptions(muscle);
+            
+            // Обновить интерфейс
+            updateUI();
+            
+            console.log(`📊 Загружена мышца: ${muscle.name}`);
+        }
+
+        // ПОКАЗАТЬ ИЗОБРАЖЕНИЕ МЫШЦЫ
+        function showMuscleImage(muscle) {
+            const img = document.createElement('img');
+            img.src = muscle.image;
+            img.alt = 'Изображение мышцы';
+            img.style.maxWidth = '100%';
+            img.style.maxHeight = '250px';
+            img.style.borderRadius = '10px';
+            
+            // Обработка ошибок загрузки изображения
+            img.onerror = function() {
+                console.log('⚠️ Ошибка загрузки изображения, использую заглушку');
+                this.src = 'https://via.placeholder.com/400x300/cccccc/969696?text=Изображение+мышцы';
+            };
+            
+            elements.muscleImage.innerHTML = '';
+            elements.muscleImage.appendChild(img);
+        }
+
+        // СОЗДАТЬ ВАРИАНТЫ ОТВЕТОВ
+        function createAnswerOptions(correctMuscle) {
+            elements.answersContainer.innerHTML = '';
+            
+            // Получить 3 случайные неправильные мышцы
+            const wrongMuscles = musclesData
+                .filter(m => m.name !== correctMuscle.name)
+                .sort(() => Math.random() - 0.5)
+                .slice(0, 3)
+                .map(m => m.name);
+            
+            // Создать все варианты
+            const allOptions = [...wrongMuscles, correctMuscle.name];
+            
+            // Перемешать варианты
+            const shuffledOptions = shuffleArray(allOptions);
+            
+            // Создать кнопки
+            shuffledOptions.forEach(option => {
+                const button = document.createElement('button');
+                button.className = 'answer-btn';
+                button.textContent = option;
+                button.addEventListener('click', () => checkAnswer(option));
+                elements.answersContainer.appendChild(button);
+            });
+        }
+
+        // ПРОВЕРИТЬ ОТВЕТ
+        function checkAnswer(selectedAnswer) {
+            if (!gameState.isGameActive) return;
+            
+            // Отключить все кнопки ответов
+            const answerButtons = document.querySelectorAll('.answer-btn');
+            answerButtons.forEach(btn => {
+                btn.disabled = true;
+                
+                // Подсветить правильный и неправильный ответы
+                if (btn.textContent === gameState.correctAnswer) {
+                    btn.classList.add('correct');
+                } else if (btn.textContent === selectedAnswer && selectedAnswer !== gameState.correctAnswer) {
+                    btn.classList.add('wrong');
+                }
+            });
+            
+            // Проверить правильность ответа
+            if (selectedAnswer === gameState.correctAnswer) {
+                // Правильный ответ
+                gameState.score += 10 * gameState.level;
+                
+                // Проверить повышение уровня
+                if (gameState.score >= gameState.level * 100) {
+                    gameState.level++;
+                    showMessage(`🎉 Уровень повышен! Теперь уровень ${gameState.level}`, 'correct');
+                } else {
+                    showMessage(`✅ Правильно! Это ${gameState.correctAnswer}. +${10 * gameState.level} очков`, 'correct');
+                }
+                
+                console.log('✅ Правильный ответ!');
+            } else {
+                // Неправильный ответ
+                showMessage(`❌ Неправильно! Это ${gameState.correctAnswer}`, 'wrong');
+                console.log('❌ Неправильный ответ');
+            }
+            
+            // Обновить состояние игры
+            gameState.questionsLeft--;
+            gameState.currentMuscleIndex = (gameState.currentMuscleIndex + 1) % musclesData.length;
+            
+            // Обновить интерфейс
+            updateUI();
+            
+            // Если вопросы закончились, завершить игру
+            if (gameState.questionsLeft <= 0) {
+                setTimeout(endGame, 2000);
+            }
+        }
+
+        // ПОКАЗАТЬ ПОДСКАЗКУ
+        function showHint() {
+            if (!gameState.isGameActive) return;
+            
+            const muscle = musclesData[gameState.currentMuscleIndex];
+            
+            // Показать подсказку
+            elements.hintBox.textContent = muscle.hint;
+            elements.hintBox.style.display = 'block';
+            
+            // Штраф за подсказку
+            if (gameState.score >= 5) {
+                gameState.score -= 5;
+                updateUI();
+                showMessage('💡 Использована подсказка (-5 очков)', 'correct');
+            }
+            
+            // Запомнить, что подсказка использована
+            gameState.usedHints.push(muscle.name);
+            
+            console.log('💡 Показана подсказка');
+        }
+
+        // СЛЕДУЮЩАЯ МЫШЦА
+        function nextMuscle() {
+            if (!gameState.isGameActive) return;
+            
+            loadMuscle();
+        }
+
+        // ЗАВЕРШИТЬ ИГРУ
+        function endGame() {
+            console.log('🏁 Игра завершена!');
+            
+            gameState.isGameActive = false;
+            elements.startBtn.disabled = false;
+            elements.nextBtn.disabled = true;
+            elements.startBtn.textContent = '🔄 Играть еще раз';
+            
+            // Показать результаты
+            showResults();
+        }
+
+        // ПОКАЗАТЬ РЕЗУЛЬТАТЫ
+        function showResults() {
+            const finalMessage = getFinalMessage(gameState.score);
+            
+            elements.muscleImage.innerHTML = `
+                <div style="text-align: center; padding: 40px;">
+                    <div style="font-size: 4rem; margin-bottom: 20px;">🏆</div>
+                    <h2 style="color: #FF6B35; margin-bottom: 15px;">Игра завершена!</h2>
+                    <div style="font-size: 2.5rem; color: #4CAF50; margin-bottom: 10px; font-weight: bold;">
+                        ${gameState.score} очков
+                    </div>
+                    <div style="font-size: 1.5rem; color: #2196F3; margin-bottom: 20px;">
+                        Уровень: ${gameState.level}
+                    </div>
+                    <p style="font-size: 1.2rem; color: #666; max-width: 500px; margin: 0 auto;">
+                        ${finalMessage}
+                    </p>
+                </div>
+            `;
+            
+            elements.answersContainer.innerHTML = '';
+            elements.resultMessage.textContent = 'Нажмите "Играть еще раз", чтобы начать заново';
+            elements.resultMessage.className = 'result-message correct-message';
+        }
+
+        // ПОЛУЧИТЬ ИТОГОВОЕ СООБЩЕНИЕ
+        function getFinalMessage(score) {
+            if (score >= 90) return "Отличный результат! Вы настоящий эксперт по анатомии! 🏆";
+            if (score >= 70) return "Очень хорошо! Отличные знания анатомии! 👍";
+            if (score >= 50) return "Хороший результат! Продолжайте тренироваться! 💪";
+            return "Неплохо! Попробуйте еще раз, чтобы улучшить результат! 🔄";
+        }
+
+        // ПОКАЗАТЬ СООБЩЕНИЕ
+        function showMessage(text, type) {
+            elements.resultMessage.textContent = text;
+            elements.resultMessage.className = `result-message ${type === 'correct' ? 'correct-message' : 'wrong-message'}`;
+        }
+
+        // ОЧИСТИТЬ ПРЕДЫДУЩЕЕ СОСТОЯНИЕ
+        function clearPreviousState() {
+            elements.resultMessage.textContent = '';
+            elements.resultMessage.className = 'result-message';
+            elements.hintBox.style.display = 'none';
+            elements.hintBox.textContent = '';
+        }
+
+        // ОБНОВИТЬ ИНТЕРФЕЙС
+        function updateUI() {
+            // Обновить статистику
+            elements.score.textContent = gameState.score;
+            elements.level.textContent = gameState.level;
+            elements.questionsLeft.textContent = gameState.questionsLeft;
+            
+            // Обновить прогресс бар
+            const progress = ((10 - gameState.questionsLeft) / 10) * 100;
+            elements.progressFill.style.width = `${progress}%`;
+            elements.progressText.textContent = `${Math.round(progress)}%`;
+        }
+
+        // ПЕРЕМЕШАТЬ МАССИВ
+        function shuffleArray(array) {
+            return [...array].sort(() => Math.random() - 0.5);
+        }
+
+        // НАСТРОИТЬ ОБРАБОТЧИКИ СОБЫТИЙ
+        function setupEventListeners() {
+            // Кнопка старта
+            elements.startBtn.addEventListener('click', startGame);
+            
+            // Кнопка следующей мышцы
+            elements.nextBtn.addEventListener('click', nextMuscle);
+            
+            // Кнопка сброса
+            elements.resetBtn.addEventListener('click', initGame);
+            
+            // Кнопка подсказки
+            elements.hintBtn.addEventListener('click', showHint);
+            
+            console.log('🔗 Обработчики событий установлены');
+        }
+
+        // ЗАПУСТИТЬ ИГРУ ПРИ ЗАГРУЗКЕ СТРАНИЦЫ
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('📄 Страница загружена');
+            initGame();
+        });
+
+        // ДЕЛАЕМ ФУНКЦИИ ГЛОБАЛЬНЫМИ ДЛЯ ОТЛАДКИ
+        window.gameState = gameState;
+        window.startGame = startGame;
+        window.nextMuscle = nextMuscle;
+        window.showHint = showHint;
+        window.initGame = initGame;
+
+        console.log('✨ Игра готова к запуску!');
+    </script>
+</body>
+</html>
